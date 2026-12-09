@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Koperasi Wilayah Kerian 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --biru:#1e3a8a; --biru-muda:#3b82f6; --hijau:#059669; --kuning:#d97706;
+    --merah:#dc2626; --kelabu:#64748b; --bg:#f1f5f9; --kad:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;}
+  body{background:var(--bg);color:#1e293b;padding:20px;}
+  header{background:linear-gradient(135deg,var(--biru),var(--biru-muda));color:#fff;
+    padding:24px 30px;border-radius:16px;margin-bottom:20px;box-shadow:0 4px 15px rgba(30,58,138,.25);}
+  header h1{font-size:24px;font-weight:700;}
+  header p{opacity:.9;margin-top:6px;font-size:14px;}
+  .grid{display:grid;gap:16px;}
+  .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:20px;}
+  .kad{background:var(--kad);border-radius:14px;padding:18px 20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:5px solid var(--biru-muda);}
+  .kad h3{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--kelabu);font-weight:600;}
+  .kad .nilai{font-size:28px;font-weight:800;color:var(--biru);margin-top:6px;}
+  .kad .sub{font-size:12px;color:var(--kelabu);margin-top:4px;}
+  .kad.hijau{border-left-color:var(--hijau);} .kad.hijau .nilai{color:var(--hijau);}
+  .kad.kuning{border-left-color:var(--kuning);} .kad.kuning .nilai{color:var(--kuning);}
+  .kad.merah{border-left-color:var(--merah);} .kad.merah .nilai{color:var(--merah);}
+  .carta-grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:20px;}
+  .carta-kad{background:var(--kad);border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .carta-kad h2{font-size:15px;font-weight:700;color:var(--biru);margin-bottom:12px;
+    border-bottom:2px solid #e2e8f0;padding-bottom:8px;}
+  .carta-kad .canvas-wrap{position:relative;height:260px;}
+  .jadual{width:100%;border-collapse:collapse;font-size:13px;}
+  .jadual th{background:var(--biru);color:#fff;padding:10px;text-align:left;font-weight:600;}
+  .jadual td{padding:9px 10px;border-bottom:1px solid #e2e8f0;}
+  .jadual tr:nth-child(even) td{background:#f8fafc;}
+  .jadual tr:hover td{background:#eff6ff;}
+  .tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+  .tag.aktif{background:#d1fae5;color:#065f46;}
+  .tag.takaktif{background:#fef3c7;color:#92400e;}
+  .tag.dorman{background:#fee2e2;color:#991b1b;}
+  footer{text-align:center;color:var(--kelabu);font-size:12px;margin-top:24px;padding:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Dashboard Koperasi SKM Wilayah Kerian</h1>
+  <p>Ringkasan Data Setakat 31 Disember 2025 &nbsp;|&nbsp; Tahun Penilaian 2026</p>
+</header>
+
+<!-- KPI UTAMA -->
+<div class="grid kpi-grid">
+  <div class="kad">
+    <h3>Jumlah Koperasi</h3>
+    <div class="nilai">88</div>
+    <div class="sub">Keseluruhan berdaftar</div>
+  </div>
+  <div class="kad hijau">
+    <h3>Aktif</h3>
+    <div class="nilai">59</div>
+    <div class="sub">67.0% daripada jumlah</div>
+  </div>
+  <div class="kad kuning">
+    <h3>Tidak Aktif</h3>
+    <div class="nilai">17</div>
+    <div class="sub">19.3% daripada jumlah</div>
+  </div>
+  <div class="kad merah">
+    <h3>Dorman</h3>
+    <div class="nilai">11</div>
+    <div class="sub">12.5% daripada jumlah</div>
+  </div>
+  <div class="kad">
+    <h3>Jumlah Anggota</h3>
+    <div class="nilai">146,335</div>
+    <div class="sub">Ahli berdaftar</div>
+  </div>
+  <div class="kad hijau">
+    <h3>Jumlah Aset</h3>
+    <div class="nilai">RM1.62B</div>
+    <div class="sub">Aset keseluruhan</div>
+  </div>
+  <div class="kad kuning">
+    <h3>Jumlah Perolehan</h3>
+    <div class="nilai">RM792.2J</div>
+    <div class="sub">Setakat Dis 2025</div>
+  </div>
+  <div class="kad">
+    <h3>Syer/Yuran</h3>
+    <div class="nilai">RM553.3J</div>
+    <div class="sub">Modal ahli</div>
+  </div>
+</div>
+
+<!-- CARTA -->
+<div class="grid carta-grid">
+  <div class="carta-kad">
+    <h2>Status Koperasi</h2>
+    <div class="canvas-wrap"><canvas id="cartaStatus"></canvas></div>
+  </div>
+  <div class="carta-kad">
+    <h2>Kluster Saiz Koperasi</h2>
+    <div class="canvas-wrap"><canvas id="cartaKluster"></canvas></div>
+  </div>
+  <div class="carta-kad">
+    <h2>Kumpulan Sasaran (Bilangan Koperasi)</h2>
+    <div class="canvas-wrap"><canvas id="cartaSasaran"></canvas></div>
+  </div>
+  <div class="carta-kad">
+    <h2>Perolehan Mengikut Kluster (RM)</h2>
+    <div class="canvas-wrap"><canvas id="cartaPerolehanKluster"></canvas></div>
+  </div>
+</div>
+
+<!-- JADUAL SASARAN -->
+<div class="carta-kad" style="margin-bottom:20px;">
+  <h2>Pecahan Kumpulan Sasaran Koperasi</h2>
+  <table class="jadual">
+    <thead>
+      <tr><th>Kumpulan Sasaran</th><th>Bil. Koperasi</th><th>%</th><th>Status</th></tr>
+    </thead>
+    <tbody id="jadualSasaran"></tbody>
+  </table>
+</div>
+
+<!-- JADUAL KLUSTER -->
+<div class="carta-kad">
+  <h2>Pecahan Kluster & Perolehan</h2>
+  <table class="jadual">
+    <thead>
+      <tr><th>Kluster</th><th>Julat Perolehan</th><th>Bil. Kop.</th><th>Jumlah Perolehan (RM)</th><th>Purata (RM)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Sederhana</td><td>1j–5j</td><td>1</td><td>3,487,660.14</td><td>3,487,660.14</td></tr>
+      <tr><td>Kecil</td><td>200K–1J</td><td>10</td><td>3,740,781.80</td><td>374,078.18</td></tr>
+      <tr><td>Mikro</td><td>≥200K</td><td>77</td><td>2,242,128.26</td><td>29,118.55</td></tr>
+      <tr style="font-weight:700;background:#eff6ff;"><td>Jumlah</td><td>—</td><td>88</td><td>9,470,570.20</td><td>107,620.12</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>Sumber: Data Koperasi Wilayah Kerian 2026 &nbsp;|&nbsp; Disediakan automatik</footer>
+
+<script>
+// ===== DATA =====
+const statusData = { labels:['Aktif','Tidak Aktif','Dorman'], values:[59,17,11] };
+const klusterData = { labels:['Sederhana','Kecil','Mikro'], values:[1,10,77] };
+const sasaranData = {
+  labels:['Sekolah','Kariah Masjid','Keluarga','Peladang/Petani','KOBERA','Kakitangan Jabatan','Wanita','Pemandu/Teksi','Usahawan','Peserta FELCRA','Pesara'],
+  values:[21,9,10,4,3,3,2,2,1,1,1]
+};
+const perolehanKluster = { labels:['Sederhana','Kecil','Mikro'], values:[3487660.14,3740781.80,2242128.26] };
+
+// ===== CARTA STATUS (Doughnut) =====
+new Chart(document.getElementById('cartaStatus'), {
+  type:'doughnut',
+  data:{ labels:statusData.labels,
+    datasets:[{ data:statusData.values,
+      backgroundColor:['#059669','#d97706','#dc2626'], borderWidth:2, borderColor:'#fff' }] },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'bottom' },
+      tooltip:{ callbacks:{ label:c=>` ${c.label}: ${c.raw} kop.` } } } }
+});
+
+// ===== CARTA KLUSTER (Bar) =====
+new Chart(document.getElementById('cartaKluster'), {
+  type:'bar',
+  data:{ labels:klusterData.labels,
+    datasets:[{ label:'Bil. Koperasi', data:klusterData.values,
+      backgroundColor:['#3b82f6','#8b5cf6','#06b6d4'], borderRadius:8 }] },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ y:{ beginAtZero:true, ticks:{ stepSize:20 } } } }
+});
+
+// ===== CARTA SASARAN (Horizontal Bar) =====
+new Chart(document.getElementById('cartaSasaran'), {
+  type:'bar',
+  data:{ labels:sasaranData.labels,
+    datasets:[{ label:'Bil. Koperasi', data:sasaranData.values,
+      backgroundColor:'#3b82f6', borderRadius:6 }] },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ x:{ beginAtZero:true, ticks:{ stepSize:5 } } } }
+});
+
+// ===== CARTA PEROLEHAN KLUSTER (Bar) =====
+new Chart(document.getElementById('cartaPerolehanKluster'), {
+  type:'bar',
+  data:{ labels:perolehanKluster.labels,
+    datasets:[{ label:'Perolehan (RM)', data:perolehanKluster.values,
+      backgroundColor:['#1e3a8a','#3b82f6','#60a5fa'], borderRadius:8 }] },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false },
+      tooltip:{ callbacks:{ label:c=>` RM ${c.raw.toLocaleString('ms-MY',{minimumFractionDigits:2})}` } } },
+    scales:{ y:{ beginAtZero:true,
+      ticks:{ callback:v=>'RM'+(v/1e6).toFixed(1)+'J' } } } }
+});
+
+// ===== JADUAL SASARAN =====
+const totalSasaran = sasaranData.values.reduce((a,b)=>a+b,0);
+const warna = ['#059669','#0891b2','#2563eb','#7c3aed','#c026d3','#db2777','#ea580c','#ca8a04','#65a30d','#0d9488','#475569'];
+document.getElementById('jadualSasaran').innerHTML = sasaranData.labels.map((l,i)=>{
+  const pct = ((sasaranData.values[i]/totalSasaran)*100).toFixed(1);
+  return `<tr><td>${l}</td><td><b>${sasaranData.values[i]}</b></td>
+    <td>${pct}%</td>
+    <td><span class="tag aktif" style="background:${warna[i]}22;color:${warna[i]};">${sasaranData.values[i]} kop.</span></td></tr>`;
+}).join('') + `<tr style="font-weight:700;background:#eff6ff;">
+  <td>Jumlah</td><td>${totalSasaran}</td><td>100%</td><td>—</td></tr>`;
+</script>
+</body>
+</html>
